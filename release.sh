@@ -10,7 +10,9 @@ REMOTE="${REMOTE:-origin}"
 # signing key never has to live as a GitHub secret.
 REGISTRY_SECRET_ID="${MCP_REGISTRY_SECRET_ID:-mcp-registry/fhirfly-io-key}"
 AWS_REGION="${AWS_REGION:-us-east-1}"
-AWS_PROFILE="${AWS_PROFILE:-bluraven_sls}"; export AWS_PROFILE
+# No default AWS profile: name one that can read REGISTRY_SECRET_ID, e.g.
+#   AWS_PROFILE=<profile> ./release.sh registry
+# Only the registry step needs it; checked in publish_registry.
 MCP_DOMAIN="${MCP_DOMAIN:-fhirfly.io}"
 MCP_PUBLISHER_VERSION="${MCP_PUBLISHER_VERSION:-v1.7.9}"
 MCP_PUBLISHER_BIN=""
@@ -95,6 +97,10 @@ publish_registry() {
   require_cmd git; require_cmd node; require_cmd npm
   require_cmd aws;  require_cmd python3; require_cmd curl; require_cmd tar
   [[ -f server.json ]] || die "server.json not found (run from the mcp-server repo root)."
+  [[ -n "${AWS_PROFILE:-}${AWS_ACCESS_KEY_ID:-}" ]] \
+    || die "Set AWS_PROFILE to a profile that can read '$REGISTRY_SECRET_ID', e.g. AWS_PROFILE=<profile> ./release.sh registry"
+  aws sts get-caller-identity --region "$AWS_REGION" >/dev/null \
+    || die "AWS credentials for profile '${AWS_PROFILE:-<env>}' don't work (see the error above). Log in, then re-run."
 
   local version identifier
   version="$(node -p "require('./server.json').version")"
@@ -118,7 +124,7 @@ publish_registry() {
   seedfile="$(mktemp)"; chmod 600 "$seedfile"
   trap 'rm -f "$seedfile"' RETURN
   aws secretsmanager get-secret-value --secret-id "$REGISTRY_SECRET_ID" \
-      --region "$AWS_REGION" --query 'SecretString' --output text 2>/dev/null \
+      --region "$AWS_REGION" --query 'SecretString' --output text \
     | python3 -c "
 import sys, re, base64, binascii
 raw = sys.stdin.read()
