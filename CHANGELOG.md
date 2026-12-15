@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.9.1] - 2026-12-15
+
+### Added
+- MCP Registry: `server.json` lists the hosted remote endpoint (`streamable-http`, `https://api.fhirfly.io/mcp`), which signs in with OAuth so no API key or install is needed
+- README: "Hosted connector (no install)" section for Claude, ChatGPT and other remote MCP clients
+
+### Changed
+- `release.sh registry` no longer defaults `AWS_PROFILE`; it requires one and checks the credentials before fetching the signing key
+- Documented tool count: 62 (tools have been added on the server since 0.9.0; this package proxies to it, so no code change was needed)
+
 ## [0.9.0] - 2026-03-25
 
 ### Added

@@ -30,6 +30,18 @@ This package lets Claude Desktop look up real healthcare reference data includin
 
 When you ask Claude about medications, providers, or clinical codes, it can look up accurate, current information instead of relying on training data.
 
+## Hosted connector (no install)
+
+If your AI client supports remote MCP servers, you don't need this package or an API key. Add this URL as a custom connector, then sign in to FHIRfly and approve access:
+
+```
+https://api.fhirfly.io/mcp
+```
+
+It uses Streamable HTTP with OAuth 2.1 (PKCE and automatic client registration) and serves the same 62 tools. Step-by-step guides: [Claude](https://fhirfly.io/docs/mcp/connect-claude) and [ChatGPT](https://fhirfly.io/docs/mcp/connect-chatgpt).
+
+Use the npm package below when your client only runs local (stdio) servers, or when you want to authenticate with an API key.
+
 ## Prerequisites
 
 1. **Claude Desktop** - Download from [claude.ai/download](https://claude.ai/download)
