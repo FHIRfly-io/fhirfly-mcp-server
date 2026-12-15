@@ -1,5 +1,7 @@
 # @fhirfly-io/mcp-server
 
+[![FHIRfly-io/fhirfly-mcp-server MCP server](https://glama.ai/mcp/servers/FHIRfly-io/fhirfly-mcp-server/badges/score.svg)](https://glama.ai/mcp/servers/FHIRfly-io/fhirfly-mcp-server)
+
 MCP (Model Context Protocol) server for connecting Claude Desktop to [FHIRfly](https://fhirfly.io) healthcare reference data APIs.
 
 ## What is this?
@@ -41,6 +43,10 @@ https://api.fhirfly.io/mcp
 It uses Streamable HTTP with OAuth 2.1 (PKCE and automatic client registration) and serves the same 62 tools. Step-by-step guides: [Claude](https://fhirfly.io/docs/mcp/connect-claude) and [ChatGPT](https://fhirfly.io/docs/mcp/connect-chatgpt).
 
 Use the npm package below when your client only runs local (stdio) servers, or when you want to authenticate with an API key.
+
+## Glama listing
+
+FHIRfly is listed on [Glama](https://glama.ai/mcp/servers/FHIRfly-io/fhirfly-mcp-server). There you can browse all of its tools, check its quality score, and try it online with the [MCP Inspector](https://glama.ai/mcp/inspector) before installing anything.
 
 ## Prerequisites
 
