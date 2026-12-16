@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.9.2] - 2026-12-16
+
+### Added
+- MCP Registry: `server.json` now has a `title` ("FHIRfly"), a `websiteUrl` (https://fhirfly.io/docs/mcp/overview) and `icons` (the FHIRfly logo, 512x512 and 192x192 PNG, served from fhirfly.io), so directories that mirror the Registry show the FHIRfly name and logo instead of "MCP Server"
+
 ## [0.9.1] - 2026-12-15
 
 ### Added

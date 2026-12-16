@@ -1,7 +1,25 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.fhirfly/mcp-server",
+  "title": "FHIRfly",
   "description": "Healthcare reference data for AI agents: providers, drugs, diagnoses, labs, codes, claims.",
+  "websiteUrl": "https://fhirfly.io/docs/mcp/overview",
+  "icons": [
+    {
+      "src": "https://fhirfly.io/web-app-manifest-512x512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    },
+    {
+      "src": "https://fhirfly.io/web-app-manifest-192x192.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "192x192"
+      ]
+    }
+  ],
   "repository": {
     "url": "https://github.com/FHIRfly-io/fhirfly-mcp-server",
     "source": "github"
