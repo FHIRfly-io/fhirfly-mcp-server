@@ -21,6 +21,15 @@ export class FhirflyClient {
     this.config = config;
   }
 
+  private headers(): Record<string, string> {
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+      "User-Agent": "@fhirfly-io/mcp-server",
+    };
+    if (this.config.apiKey) headers["x-api-key"] = this.config.apiKey;
+    return headers;
+  }
+
   /**
    * Send a JSON-RPC request to the FHIRfly MCP endpoint
    */
@@ -41,11 +50,7 @@ export class FhirflyClient {
     try {
       const response = await fetch(`${this.config.apiUrl}/mcp`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-api-key": this.config.apiKey,
-          "User-Agent": "@fhirfly-io/mcp-server",
-        },
+        headers: this.headers(),
         body: JSON.stringify(requestBody),
         signal: AbortSignal.timeout(timeoutMs),
       });
@@ -76,11 +81,7 @@ export class FhirflyClient {
 
           const retryResponse = await fetch(`${this.config.apiUrl}/mcp`, {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-api-key": this.config.apiKey,
-              "User-Agent": "@fhirfly-io/mcp-server",
-            },
+            headers: this.headers(),
             body: JSON.stringify(requestBody),
             signal: AbortSignal.timeout(timeoutMs),
           });

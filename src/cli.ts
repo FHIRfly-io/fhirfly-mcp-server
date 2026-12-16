@@ -20,7 +20,7 @@ if (args.includes("--help") || args.includes("-h")) {
   console.log("MCP server for connecting AI assistants to FHIRfly healthcare data.");
   console.log("");
   console.log("Environment variables:");
-  console.log("  FHIRFLY_API_KEY   Your FHIRfly API key (required, starts with ffly_)");
+  console.log("  FHIRFLY_API_KEY   Your FHIRfly API key (starts with ffly_; needed to call tools)");
   console.log("  FHIRFLY_API_URL   API base URL (default: https://api.fhirfly.io)");
   console.log("  FHIRFLY_DEBUG     Enable debug logging (set to 1 or true)");
   console.log("  FHIRFLY_TIMEOUT   Fetch timeout in milliseconds (default: 30000)");
@@ -40,29 +40,17 @@ const API_URL = process.env.FHIRFLY_API_URL || "https://api.fhirfly.io";
 const DEBUG = process.env.FHIRFLY_DEBUG === "1" || process.env.FHIRFLY_DEBUG === "true";
 const TIMEOUT = process.env.FHIRFLY_TIMEOUT ? parseInt(process.env.FHIRFLY_TIMEOUT, 10) : undefined;
 
-// Validate required configuration
+// An API key is needed for tool calls, but not to start: without one the
+// server still answers tools/list from its bundled snapshot, so clients and
+// directories can see the tools first. Problems are reported on stderr, which
+// MCP clients show in their logs; stdout carries the protocol.
 if (!API_KEY) {
-  console.error("Error: FHIRFLY_API_KEY environment variable is required");
-  console.error("");
-  console.error("To get an API key:");
-  console.error("  1. Sign up at https://fhirfly.io");
-  console.error("  2. Go to Dashboard > Credentials");
-  console.error("  3. Create an MCP credential");
-  console.error("");
-  console.error("Then set the environment variable:");
-  console.error('  export FHIRFLY_API_KEY="your_api_key_here"');
-  console.error("");
-  console.error("Or configure in Claude Desktop's claude_desktop_config.json");
-  process.exit(1);
-}
-
-// Validate API key format
-if (!API_KEY.startsWith("ffly_")) {
-  console.error("Error: Invalid API key format");
-  console.error("FHIRfly API keys start with 'ffly_'");
-  console.error("");
-  console.error("Please check your FHIRFLY_API_KEY environment variable.");
-  process.exit(1);
+  console.error("FHIRfly: no FHIRFLY_API_KEY set. Tools can be listed, but calling one needs a key.");
+  console.error("  Get a free key at https://fhirfly.io (Dashboard > Credentials > MCP),");
+  console.error("  then set FHIRFLY_API_KEY in your MCP client's config for this server.");
+} else if (!API_KEY.startsWith("ffly_")) {
+  console.error("FHIRfly: FHIRFLY_API_KEY doesn't look like a FHIRfly key (they start with 'ffly_').");
+  console.error("  Tool calls will fail until it's corrected.");
 }
 
 if (DEBUG) {
@@ -70,7 +58,7 @@ if (DEBUG) {
   console.error("FHIRfly MCP Server - Debug Mode");
   console.error("=".repeat(50));
   console.error("API URL:", API_URL);
-  console.error("API Key:", API_KEY.slice(0, 10) + "...");
+  console.error("API Key:", API_KEY ? API_KEY.slice(0, 10) + "..." : "(none)");
   console.error("=".repeat(50));
 }
 

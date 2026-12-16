@@ -29,12 +29,14 @@ export interface JsonRpcError {
 // MCP Protocol Types
 export interface McpToolDefinition {
   name: string;
+  title?: string;
   description: string;
   inputSchema: {
     type: "object";
     properties?: Record<string, unknown>;
     required?: string[];
   };
+  annotations?: Record<string, unknown>;
 }
 
 export interface McpToolsListResult {
@@ -58,7 +60,11 @@ export interface McpToolCallResult {
 
 // Server Configuration
 export interface McpServerConfig {
-  apiKey: string;
+  /**
+   * FHIRfly API key. Optional: without one the server still starts and lists
+   * its tools (from a bundled snapshot), but tool calls explain how to get a key.
+   */
+  apiKey?: string;
   apiUrl: string;
   debug: boolean;
   /** Fetch timeout in milliseconds. Default: 30000 (30 seconds). */

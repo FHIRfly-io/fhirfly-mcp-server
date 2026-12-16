@@ -56,7 +56,11 @@ export class StdioTransport {
           this.pendingRequests++;
           try {
             const response = await this.handler(request);
-            this.send(response);
+            // A message without an id is a notification (for example
+            // notifications/initialized). JSON-RPC forbids replying to one.
+            if (request.id !== undefined && request.id !== null) {
+              this.send(response);
+            }
           } finally {
             this.pendingRequests--;
             this.maybeExit();
