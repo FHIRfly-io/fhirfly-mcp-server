@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.9.3] - 2026-12-16
+
+### Changed
+- The server now starts without `FHIRFLY_API_KEY`. `tools/list` answers from a bundled snapshot of the live tool definitions, so MCP clients and directories (Glama, Smithery and others) can see every tool before a key is configured. A tool call without a key returns plain instructions for getting a free one, and never reaches the network.
+- With a key, `tools/list` still comes from the live API. If the API can't answer (network, outage, a rejected key), the snapshot is listed instead and the reason is logged on stderr.
+- A key that doesn't start with `ffly_` is now a warning on stderr instead of a startup failure.
+
+### Fixed
+- Notifications (messages with no `id`, such as `notifications/initialized`) no longer get a JSON-RPC response, as the protocol requires.
+
+### Added
+- `Dockerfile` for directories that build and inspect the server.
+- `scripts/snapshot-tools.mjs` regenerates the snapshot from the live API; `release.sh` runs it when `FHIRFLY_API_KEY` is set.
+
 ## [0.9.2] - 2026-12-16
 
 ### Added

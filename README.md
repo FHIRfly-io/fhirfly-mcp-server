@@ -187,23 +187,23 @@ Claude should use the FHIRfly tools to look up real data.
 
 | Environment Variable | Description | Default |
 |---------------------|-------------|---------|
-| `FHIRFLY_API_KEY` | Your FHIRfly API key (required) | - |
+| `FHIRFLY_API_KEY` | Your FHIRfly API key. Needed to call tools; without it the server still starts and lists its tools | - |
 | `FHIRFLY_API_URL` | API base URL | `https://api.fhirfly.io` |
 | `FHIRFLY_DEBUG` | Enable debug logging (`1` or `true`) | `false` |
 | `FHIRFLY_TIMEOUT` | Fetch timeout in milliseconds | `30000` |
 
 ## Troubleshooting
 
-### "FHIRFLY_API_KEY environment variable is required"
+### "This FHIRfly tool needs an API key"
 
-Your API key isn't configured. Make sure:
+The server is running without a key. It can list its tools, but calling one needs a key. Make sure:
 1. You have a valid API key from [fhirfly.io](https://fhirfly.io)
 2. It's set in the `env` section of your Claude Desktop config
 3. The key starts with `ffly_`
 
-### "Invalid API key format"
+### "FHIRFLY_API_KEY doesn't look like a FHIRfly key"
 
-FHIRfly API keys start with `ffly_`. Check that you copied the full key.
+FHIRfly API keys start with `ffly_`. Check that you copied the full key. The server still starts, but tool calls fail until the key is corrected.
 
 ### "Authentication failed"
 

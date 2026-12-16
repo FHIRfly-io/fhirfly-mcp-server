@@ -259,6 +259,20 @@ main() {
     git add server.json
   fi
 
+  # Refresh the tool snapshot that tools/list serves when no API key is set,
+  # so a release never ships a stale list. Needs FHIRFLY_API_KEY in the
+  # environment; without it, the committed snapshot ships unchanged.
+  if [[ -f scripts/snapshot-tools.mjs ]]; then
+    if [[ -n "${FHIRFLY_API_KEY:-}" ]]; then
+      echo "==> Refreshing src/tools-snapshot.ts from the live API..."
+      node scripts/snapshot-tools.mjs || die "Tool snapshot refresh failed; nothing was committed."
+      git add src/tools-snapshot.ts
+    else
+      echo "⚠️  FHIRFLY_API_KEY not set: shipping the committed tool snapshot unchanged."
+      echo "    If tools were added or changed on the API since it was taken, set the key and rerun."
+    fi
+  fi
+
   echo "==> Committing version bump..."
   git add package.json
   [[ -f package-lock.json ]] && git add package-lock.json

@@ -15,6 +15,16 @@ import {
   type McpToolCallParams,
 } from "./types.js";
 import { VERSION } from "./version.js";
+import { TOOLS_SNAPSHOT } from "./tools-snapshot.js";
+
+// Returned for a tool call when no API key is configured. The client shows it
+// to the model, which can pass it on to the person.
+export const NO_API_KEY_MESSAGE =
+  "This FHIRfly tool needs an API key. Get a free one at https://fhirfly.io " +
+  "(sign up, then Dashboard > Credentials > Create Credential > MCP), and set it " +
+  "as FHIRFLY_API_KEY in your MCP client's configuration for this server. " +
+  "No install or key is needed for the hosted connector at https://api.fhirfly.io/mcp, " +
+  "which signs in with your FHIRfly account.";
 
 // Server capabilities
 const SERVER_INFO = {
@@ -45,7 +55,10 @@ export class McpServer {
     if (this.config.debug) {
       console.error("[MCP DEBUG] Starting FHIRfly MCP Server");
       console.error("[MCP DEBUG] API URL:", this.config.apiUrl);
-      console.error("[MCP DEBUG] API Key:", this.config.apiKey.slice(0, 10) + "...");
+      console.error(
+        "[MCP DEBUG] API Key:",
+        this.config.apiKey ? this.config.apiKey.slice(0, 10) + "..." : "(none: tools listed from the bundled snapshot)",
+      );
     }
 
     this.transport.setHandler(this.handleMessage.bind(this));
@@ -75,6 +88,7 @@ export class McpServer {
           return this.handleInitialize(request);
 
         case "initialized":
+        case "notifications/initialized":
           // Client notification that initialization is complete
           this.initialized = true;
           return {
@@ -147,26 +161,26 @@ export class McpServer {
    * Handle tools/list request
    */
   private async handleToolsList(request: JsonRpcRequest): Promise<JsonRpcResponse> {
+    // Without a key, list the bundled snapshot: a client (or a directory that
+    // inspects servers) can see every tool before anyone has signed up.
+    if (!this.config.apiKey) {
+      return { jsonrpc: "2.0", id: request.id, result: { tools: TOOLS_SNAPSHOT } };
+    }
+
+    // With a key, the live API is the source of truth. If it can't answer
+    // (network, outage, a bad key), fall back to the snapshot so the client
+    // still sees the tools; a call will then report the real problem.
     try {
       const result = await this.client.listTools();
-
-      return {
-        jsonrpc: "2.0",
-        id: request.id,
-        result,
-      };
+      if (Array.isArray(result?.tools) && result.tools.length > 0) {
+        return { jsonrpc: "2.0", id: request.id, result };
+      }
+      console.error("FHIRfly: the API returned no tools; listing the bundled snapshot instead.");
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-
-      return {
-        jsonrpc: "2.0",
-        id: request.id,
-        error: {
-          code: MCP_ERROR_CODES.INTERNAL_ERROR,
-          message: `Failed to list tools: ${message}`,
-        },
-      };
+      console.error(`FHIRfly: couldn't list tools from the API (${message}); listing the bundled snapshot instead.`);
     }
+    return { jsonrpc: "2.0", id: request.id, result: { tools: TOOLS_SNAPSHOT } };
   }
 
   /**
@@ -183,6 +197,14 @@ export class McpServer {
           code: MCP_ERROR_CODES.INVALID_PARAMS,
           message: "Missing tool name in params",
         },
+      };
+    }
+
+    if (!this.config.apiKey) {
+      return {
+        jsonrpc: "2.0",
+        id: request.id,
+        result: { content: [{ type: "text", text: NO_API_KEY_MESSAGE }], isError: true },
       };
     }
 
