@@ -1,6 +1,6 @@
 # @fhirfly-io/mcp-server
 
-[![FHIRfly-io/fhirfly-mcp-server MCP server](https://glama.ai/mcp/servers/FHIRfly-io/fhirfly-mcp-server/badges/score.svg)](https://glama.ai/mcp/servers/FHIRfly-io/fhirfly-mcp-server)
+[![FHIRfly-io/fhirfly-mcp-server MCP server](https://glama.ai/mcp/servers/FHIRfly-io/fhirfly-mcp-server/badges/score.svg)](https://glama.ai/mcp/servers/FHIRfly-io/fhirfly-mcp-server) [![mcptry](https://mcptry.com/badge/io.fhirfly/mcp-server)](https://mcptry.com/servers/io.fhirfly/mcp-server)
 
 MCP (Model Context Protocol) server for connecting Claude Desktop to [FHIRfly](https://fhirfly.io) healthcare reference data APIs.
 
