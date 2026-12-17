@@ -793,7 +793,7 @@ export const TOOLS_SNAPSHOT: McpToolDefinition[] = [
   },
   {
     "name": "ncci_validate",
-    "description": "Validate whether two HCPCS/CPT codes can be billed together per CMS NCCI (National Correct Coding Initiative) PTP edits. Returns whether codes can be billed together, any modifier allowances, and edit rationale. Essential for claims compliance checking.",
+    "description": "Check two HCPCS/CPT codes against CMS NCCI (National Correct Coding Initiative) procedure-to-procedure (PTP) edits. Returns result: 'no_edit' (NCCI PTP does not block the pair; MUE, global surgery and payer rules may still apply), 'modifier_allowed' (the column 2 code is denied unless a qualifying modifier such as 59/XE/XS/XP/XU is appended to it) or 'not_allowed' (the column 2 code is denied and no modifier bypasses the edit). Each edit names column1_code (paid) and column2_code (denied), per claim type, with its rationale. Order of code1/code2 does not matter.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1824,13 +1824,21 @@ export const TOOLS_SNAPSHOT: McpToolDefinition[] = [
   },
   {
     "name": "jcode_by_hcpcs",
-    "description": "Look up NDC codes for a HCPCS J-code (or Q/A/C code). Returns all NDC packages mapped to this injectable/infusion drug code, including drug name, labeler, dosage, and billing units. Essential for Medicare Part B drug billing.",
+    "description": "Look up NDC packages mapped to a HCPCS J-code (or Q/A/C code) in the CMS ASP NDC crosswalk: drug name, labeler, HCPCS dosage, package size and billing units per package. Common drugs map to 50+ NDCs, so results are paged (25 by default, sorted by NDC); ndc_count is the total and has_more says whether to ask for the next offset. Unlisted codes such as J3490 have no NDC mapping.",
     "inputSchema": {
       "type": "object",
       "properties": {
         "code": {
           "type": "string",
           "description": "HCPCS code (J, Q, A, or C codes, e.g., J9035 = bevacizumab, J1100 = dexamethasone)"
+        },
+        "limit": {
+          "type": "number",
+          "description": "NDCs to return (1-100, default 25)"
+        },
+        "offset": {
+          "type": "number",
+          "description": "NDCs to skip, for the next page (default 0)"
         }
       },
       "required": [
