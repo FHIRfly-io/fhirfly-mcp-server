@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.9.4] - 2026-12-17
+
+### Changed
+- Tool snapshot refreshed from the live API. `ncci_validate` now describes its `result` field (`no_edit`, `modifier_allowed`, `not_allowed`) and the column 1 / column 2 codes. `jcode_by_hcpcs` takes `limit` (1-100, default 25) and `offset`, and returns one page of NDCs at a time.
+
 ## [0.9.3] - 2026-12-16
 
 ### Changed
