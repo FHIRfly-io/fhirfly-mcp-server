@@ -34,6 +34,9 @@ updates:
       # Node types track the lowest supported Node, not the newest.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # tsup 9 needs Node ^22.18; this package supports Node 18 and 20.
+      - dependency-name: "tsup"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
