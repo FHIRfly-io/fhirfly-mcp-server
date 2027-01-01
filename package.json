@@ -75,7 +75,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
-    "@modelcontextprotocol/sdk": "1.32.2",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "@types/node": "^22.0.0",
     "eslint": "^9.0.0",
     "tsup": "^8.5.0",
